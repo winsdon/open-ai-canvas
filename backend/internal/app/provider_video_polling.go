@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"runtime"
 	"strings"
 	"syscall"
 	"time"
@@ -251,6 +252,10 @@ func isTransientTransportError(err error) bool {
 		if errors.Is(err, target) {
 			return true
 		}
+	}
+	// Winsock uses WSAECONNABORTED / WSAECONNRESET rather than POSIX errno values.
+	if runtime.GOOS == "windows" && (errors.Is(err, syscall.Errno(10053)) || errors.Is(err, syscall.Errno(10054))) {
+		return true
 	}
 	return false
 }
