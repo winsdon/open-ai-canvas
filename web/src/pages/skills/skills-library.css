@@ -25,7 +25,7 @@
     --user-border: var(--skills-edge);
     --foreground: var(--skills-ink);
     --control-focus-ring: var(--skills-accent);
-    background: #edf4ff url("/images/home/aurora-background.png") center / cover fixed !important;
+    background: #edf4ff url("/images/home/aurora-background.webp") center / cover fixed !important;
     color: var(--skills-ink);
     font-family:
         "Microsoft YaHei",

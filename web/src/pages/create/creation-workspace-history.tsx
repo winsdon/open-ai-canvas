@@ -148,7 +148,7 @@ export function CreationHistoryDrawer({
                         placeholder={t("create.history.searchPlaceholder")}
                         aria-label={t("create.history.searchLabel")}
                     />
-                    <Button icon={<Plus />} onClick={onNew}>
+                    <Button type="primary" icon={<Plus />} onClick={onNew}>
                         {t("create.history.new")}
                     </Button>
                 </div>

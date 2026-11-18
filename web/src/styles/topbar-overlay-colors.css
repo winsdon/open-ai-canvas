@@ -1,5 +1,5 @@
 /* Account settings and portal surfaces share home colors; components own geometry. */
-body.app-product-overlays :is(.workspace-language-popup, .workspace-account-popover, .workspace-wallet-modal, .workspace-announcement-modal, .app-changelog-modal, .settings-page) {
+body.app-product-overlays :is(.workspace-language-popup, .workspace-account-popover, .workspace-wallet-modal, .workspace-announcement-modal, .app-changelog-modal, .settings-page, .creation-history-drawer-root, .creation-history-menu-overlay) {
     --topbar-overlay-bg: #f1f6ff;
     --topbar-overlay-paper: #fff;
     --topbar-overlay-muted: #e2eaff;
@@ -63,7 +63,7 @@ body.app-product-overlays :is(.workspace-language-popup, .workspace-account-popo
     --unified-input-placeholder: var(--topbar-overlay-soft);
     color: var(--topbar-overlay-ink);
 }
-.dark body.app-product-overlays :is(.workspace-language-popup, .workspace-account-popover, .workspace-wallet-modal, .workspace-announcement-modal, .app-changelog-modal, .settings-page) {
+.dark body.app-product-overlays :is(.workspace-language-popup, .workspace-account-popover, .workspace-wallet-modal, .workspace-announcement-modal, .app-changelog-modal, .settings-page, .creation-history-drawer-root, .creation-history-menu-overlay) {
     --topbar-overlay-bg: var(--product-dark-page);
     --topbar-overlay-paper: var(--product-dark-raised);
     --topbar-overlay-muted: var(--product-dark-surface);
@@ -85,8 +85,14 @@ body.app-product-overlays :is(.workspace-wallet-modal, .workspace-announcement-m
     color: var(--topbar-overlay-ink);
 }
 body.app-product-overlays :is(.workspace-wallet-modal, .workspace-announcement-modal, .app-changelog-modal) .ant-modal-header {
-    background: var(--topbar-overlay-paper);
+    background: var(--topbar-overlay-header, var(--topbar-overlay-paper));
     color: var(--topbar-overlay-ink);
+}
+body.app-product-overlays .workspace-announcement-modal {
+    --topbar-overlay-header: transparent;
+}
+html:not(.dark) body.app-product-overlays .workspace-announcement-modal {
+    --topbar-overlay-bg: var(--topbar-overlay-paper);
 }
 body.app-product-overlays :is(.workspace-wallet-modal, .workspace-announcement-modal, .app-changelog-modal) .ant-modal-close {
     color: var(--topbar-overlay-secondary);
@@ -115,7 +121,7 @@ body.app-product-overlays .workspace-wallet-modal .workspace-wallet-shell::after
 }
 
 body.app-product-overlays .settings-page {
-    background: var(--topbar-overlay-bg) url("/images/home/aurora-background.png") center / cover !important;
+    background: var(--topbar-overlay-bg) url("/images/home/aurora-background.webp") center / cover !important;
 }
 .dark body.app-product-overlays .settings-page {
     background: var(--topbar-overlay-bg) !important;
@@ -143,4 +149,68 @@ body.app-product-overlays .workspace-wallet-modal .workspace-wallet-ledger-icon.
 body.app-product-overlays .workspace-wallet-modal .workspace-wallet-pagination button:not(:disabled):hover {
     background: var(--topbar-overlay-muted);
     color: var(--topbar-overlay-accent);
+}
+
+/* 历史对话通过 portal 渲染，独立接入首页配色。 */
+body.app-product-overlays .creation-history-drawer-root {
+    --ant-color-bg-elevated: var(--topbar-overlay-bg);
+    --unified-input-focus: var(--topbar-overlay-edge);
+    --unified-input-surface-hover: var(--topbar-overlay-paper);
+    --user-border-strong: var(--topbar-overlay-edge);
+}
+body.app-product-overlays .creation-history-drawer-root .ant-drawer-section {
+    background: var(--topbar-overlay-bg);
+    color: var(--topbar-overlay-ink);
+    border-left: 1px solid var(--topbar-overlay-edge);
+}
+body.app-product-overlays .creation-history-drawer-root .ant-drawer-header {
+    border-bottom: 1px solid var(--topbar-overlay-edge);
+}
+body.app-product-overlays .creation-history-drawer-root .creation-history-content {
+    padding-top: var(--space-4);
+}
+body.app-product-overlays .creation-history-drawer-root .creation-history-toolbar {
+    gap: var(--space-2);
+    padding-bottom: var(--space-4);
+}
+body.app-product-overlays .creation-history-drawer-root .creation-history-search {
+    border: 1px solid var(--topbar-overlay-edge);
+    border-radius: var(--user-radius-button);
+}
+body.app-product-overlays .creation-history-drawer-root .creation-history-search:focus-within {
+    outline: var(--focus-ring-width) solid var(--topbar-overlay-hover);
+    outline-offset: 1px;
+}
+body.app-product-overlays .creation-history-drawer-root .creation-history-list {
+    gap: var(--space-2);
+}
+body.app-product-overlays .creation-history-drawer-root .creation-history-row {
+    background: var(--topbar-overlay-paper);
+    box-shadow: inset 0 0 0 1px var(--topbar-overlay-edge);
+}
+body.app-product-overlays .creation-history-drawer-root .creation-history-row:is(:hover, .is-menu-open) {
+    background: var(--topbar-overlay-muted);
+}
+body.app-product-overlays .creation-history-drawer-root .creation-history-list > li.is-active .creation-history-row {
+    background: var(--topbar-overlay-muted);
+    box-shadow: inset 0 0 0 1px var(--topbar-overlay-edge);
+}
+body.app-product-overlays .creation-history-drawer-root .creation-history-item-icon {
+    border-color: transparent;
+    background: var(--topbar-overlay-muted);
+}
+body.app-product-overlays .creation-history-drawer-root .is-active .creation-history-item-icon {
+    background: var(--topbar-overlay-paper);
+    border-color: transparent;
+}
+body.app-product-overlays .creation-history-drawer-root .creation-history-empty {
+    margin: var(--space-2);
+    border: 1px dashed var(--topbar-overlay-edge);
+    border-radius: var(--user-radius-control);
+    background: var(--topbar-overlay-paper);
+}
+body.app-product-overlays .creation-history-menu-overlay .ant-dropdown-menu {
+    background: var(--topbar-overlay-paper);
+    color: var(--topbar-overlay-ink);
+    border: 1px solid var(--topbar-overlay-edge);
 }

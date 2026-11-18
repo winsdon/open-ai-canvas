@@ -7,7 +7,7 @@
     --plugins-card: rgb(255 255 255 / 92%);
     --plugins-card-hover: #fff;
     --plugins-content-background: linear-gradient(135deg, rgb(255 255 255 / 50%) 0%, rgb(255 255 255 / 30%) 55%, rgb(255 255 255 / 14%) 100%);
-    --plugins-page-background: #edf4ff url("/images/home/aurora-background.png") center / cover fixed;
+    --plugins-page-background: #edf4ff url("/images/home/aurora-background.webp") center / cover fixed;
     --plugins-primary: #1b1e2a;
     --plugins-primary-hover: #30374e;
     --plugins-primary-ink: #fff;

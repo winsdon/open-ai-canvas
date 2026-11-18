@@ -6,16 +6,77 @@
     --asset-picker-radius-card: 14px;
     --asset-picker-radius-media: 10px;
     --asset-picker-side-width: 200px;
+    --asset-picker-frame: var(--popover);
+    --asset-picker-panel: transparent;
+    --asset-picker-rail: transparent;
+    --asset-picker-content: transparent;
+    --asset-picker-search-surface: transparent;
+    --asset-picker-empty-surface: var(--control-selected-bg);
+    --asset-picker-focus-shadow: none;
     margin: 0 auto !important;
+}
+
+/* Portal 弹窗独立消费首页浅色语义色，避免依赖页面容器继承。 */
+html:not(.dark) .asset-library-picker-modal {
+    --asset-picker-frame: linear-gradient(135deg, #eaf0ff, #f5f9ff 48%, #edf5ff);
+    --asset-picker-panel: rgb(255 255 255 / 78%);
+    --asset-picker-rail: rgb(239 244 255 / 78%);
+    --asset-picker-content: rgb(255 255 255 / 88%);
+    --asset-picker-search-surface: #fff;
+    --asset-picker-empty-surface: linear-gradient(145deg, #edf3ff, #e1eaff);
+    --asset-picker-focus-shadow: 0 0 0 3px rgb(52 115 255 / 12%);
+    --background: #f1f6ff;
+    --foreground: #10164d;
+    --text-primary: var(--foreground);
+    --text-secondary: var(--product-text-muted);
+    --text-tertiary: var(--product-text-muted);
+    --muted-foreground: var(--product-text-muted);
+    --border: #dce4f7;
+    --input: var(--border);
+    --ring: #3473ff;
+    --surface-hover: #e8efff;
+    --control-selected-bg: #e0e8ff;
+    --control-selected-hover-bg: #d7e4ff;
+    --control-selected-fg: var(--foreground);
+    --control-focus-ring: var(--ring);
+    --control-disabled-bg: #e9eef8;
+    --control-disabled-fg: #8a95b3;
+    --library-surface: #f5f8ff;
+    --library-surface-hover: #eaf0ff;
+    --library-cover-surface: #e7efff;
+    --library-selected-stroke: var(--ring);
+    --button-primary-bg: #3473ff;
+    --button-primary-hover-bg: #2463ed;
+    --button-primary-active-bg: #1b55d7;
+    --button-primary-fg: #fff;
+    --button-secondary-bg: var(--asset-picker-search-surface);
+    --button-secondary-hover-bg: var(--surface-hover);
+    --button-secondary-fg: var(--foreground);
+    --button-secondary-border: var(--border);
+    --button-ghost-fg: var(--text-secondary);
+    --button-ghost-hover-bg: var(--surface-hover);
+    --button-ghost-hover-fg: var(--foreground);
+    --modal-radius: var(--space-5);
+    --elevation-overlay: 0 24px 80px rgb(42 61 114 / 20%), 0 4px 16px rgb(42 61 114 / 8%), inset 0 0 0 1px rgb(255 255 255 / 90%);
 }
 
 .workspace-modal.workspace-modal-wide.asset-library-picker-modal {
     width: min(1180px, calc(100vw - 32px)) !important;
 }
 
+.workspace-modal.asset-library-picker-modal .ant-modal-container {
+    background: var(--asset-picker-frame) !important;
+}
+
 .asset-library-picker-modal .ant-modal-close {
     top: 18px;
     right: 16px;
+    color: var(--text-secondary);
+}
+
+.asset-library-picker-modal .ant-modal-close:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
 }
 
 .asset-picker-shell {
@@ -35,6 +96,7 @@
     gap: var(--space-3);
     padding: var(--space-4) 64px var(--space-4) var(--space-5);
     border-bottom: 1px solid var(--border);
+    background: var(--asset-picker-panel);
 }
 
 .asset-picker-heading-icon {
@@ -124,8 +186,10 @@
     padding: 0 var(--space-3);
     border: 1px solid var(--input);
     border-radius: var(--radius-md);
-    background: transparent;
-    transition: border-color 0.15s ease;
+    background: var(--asset-picker-search-surface);
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .asset-picker-search:hover {
@@ -134,6 +198,7 @@
 
 .asset-picker-search:focus-within {
     border-color: var(--ring);
+    box-shadow: var(--asset-picker-focus-shadow);
 }
 
 .asset-picker-search svg {
@@ -178,6 +243,14 @@
     margin-inline-end: 8px !important;
 }
 
+html:not(.dark) .asset-picker-source-dropdown {
+    --popover: #fff;
+    --foreground: #10164d;
+    --control-selected-bg: #e0e8ff;
+    --control-selected-fg: var(--foreground);
+    --surface-hover: #e8efff;
+}
+
 .asset-picker-source-menu-label {
     display: flex;
     align-items: center;
@@ -210,6 +283,7 @@
     overscroll-behavior: contain;
     padding: var(--space-4) var(--space-3);
     border-right: 1px solid var(--border);
+    background: var(--asset-picker-rail);
 }
 
 .asset-picker-nav-label {
@@ -256,6 +330,24 @@
     background: var(--control-selected-hover-bg);
 }
 
+html:not(.dark) .asset-library-picker-modal .asset-picker-categories {
+    gap: var(--space-1);
+}
+
+html:not(.dark) .asset-library-picker-modal .asset-picker-categories .assets-filter-item {
+    height: 36px;
+    border-radius: var(--radius-lg);
+}
+
+html:not(.dark) .asset-library-picker-modal .asset-picker-categories .assets-filter-count {
+    display: inline-grid;
+    min-width: 20px;
+    height: 20px;
+    place-items: center;
+    background: transparent;
+    font-variant-numeric: tabular-nums;
+}
+
 .asset-picker-categories .assets-filter-count {
     min-width: 0;
     height: auto;
@@ -290,6 +382,7 @@
     flex-direction: column;
     min-width: 0;
     min-height: 0;
+    background: var(--asset-picker-content);
 }
 
 .asset-picker-grid-wrap {
@@ -319,6 +412,7 @@
     margin-top: 0;
     padding: var(--space-2) var(--space-5);
     border-top: 1px solid var(--border);
+    background: var(--asset-picker-panel);
 }
 
 /* ---- 素材卡片 ---- */
@@ -639,11 +733,20 @@
     text-align: center;
 }
 
-.asset-picker-empty > svg {
-    width: 32px;
-    height: 32px;
-    margin-bottom: var(--space-1);
-    color: var(--text-tertiary);
+.asset-picker-empty-icon {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--space-3);
+    place-items: center;
+    border-radius: var(--asset-picker-radius-card);
+    background: var(--asset-picker-empty-surface);
+    color: var(--text-secondary);
+}
+
+.asset-picker-empty-icon > svg {
+    width: 28px;
+    height: 28px;
 }
 
 .asset-picker-empty strong {
@@ -670,6 +773,7 @@
     min-height: 64px;
     padding: var(--space-3) var(--space-5);
     border-top: 1px solid var(--border);
+    background: var(--asset-picker-panel);
 }
 
 .asset-picker-upload {
@@ -682,7 +786,7 @@
     padding: 4px var(--space-3);
     border: 1px dashed var(--input);
     border-radius: var(--radius-md);
-    background: transparent;
+    background: var(--asset-picker-search-surface);
     color: var(--text-primary);
     text-align: left;
     cursor: pointer;
@@ -692,7 +796,7 @@
 }
 
 .asset-picker-upload:hover:not(:disabled) {
-    border-color: var(--text-tertiary);
+    border-color: var(--ring);
     background: var(--surface-hover);
 }
 

@@ -112,7 +112,7 @@ export function CreationEmptySuggest({ onStartPrompt, onOpenLibrary }: { onStart
                     const Icon = item.icon;
                     const artName = ["first-shot", "reference", "story", "skills"][index];
                     const animate = hoveredSuggestion === index && !reducedMotion;
-                    const artSuffix = theme === "dark" ? (animate ? "dark-hover.webp" : "dark-poster.webp") : animate ? "hover.gif" : "poster.webp";
+                    const artSuffix = theme === "dark" ? (animate ? "dark-hover.webp" : "dark-poster.webp") : animate ? "hover.webp" : "poster.webp";
                     const start = () => {
                         if (item.openLibrary) onOpenLibrary();
                         else onStartPrompt(item.mode, item.prompt);

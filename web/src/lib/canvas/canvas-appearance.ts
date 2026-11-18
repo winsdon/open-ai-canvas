@@ -1,4 +1,4 @@
-import { canvasThemes, type CanvasBackgroundMode, type CanvasColorTheme } from "@/lib/canvas-theme";
+import { canvasThemes, DEFAULT_CANVAS_COLOR_THEME, type CanvasBackgroundMode, type CanvasColorTheme } from "@/lib/canvas-theme";
 import { scopedLocalStorage } from "@/lib/user-scope";
 
 export type CanvasAppearanceMode = CanvasColorTheme | "custom" | "preset";
@@ -54,6 +54,11 @@ const CUSTOM_GRID_OPACITY: Record<CanvasColorTheme, number> = { light: 80, dark:
 
 export function canvasAppearanceForTheme(theme: CanvasColorTheme, previous?: CanvasAppearance): CanvasAppearance {
     return withThemeMemory({ ...previous, mode: theme }, previous);
+}
+
+/** 每次进入画布使用深色，同时保留明暗两套外观记忆。 */
+export function canvasAppearanceOnOpen(value: unknown): CanvasAppearance {
+    return switchCanvasAppearanceTheme(normalizeCanvasAppearance(value, DEFAULT_CANVAS_COLOR_THEME), DEFAULT_CANVAS_COLOR_THEME);
 }
 
 export function canvasAppearanceForPreset(id: CanvasAppearancePresetId, previous?: CanvasAppearance): CanvasAppearance {

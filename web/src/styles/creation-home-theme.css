@@ -47,7 +47,7 @@
     --home-focus-shadow: 0 0 0 3px rgb(52 115 255 / 12%);
     --home-action-ink: #10164d;
     --home-action-muted: var(--product-text-muted);
-    --home-content-background: #edf4ff url("/images/home/aurora-background.png") right center / cover no-repeat;
+    --home-content-background: #edf4ff url("/images/home/aurora-background.webp") right center / cover no-repeat;
     background: var(--workspace-shell-bg);
     color: var(--user-ink);
     font-family:

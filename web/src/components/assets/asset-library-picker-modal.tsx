@@ -577,7 +577,9 @@ export function AssetLibraryPickerModal({
                         <div ref={gridWrapRef} className="asset-picker-grid-wrap" data-canvas-wheel-scroll>
                             {remoteEnabled && remoteQuery.isError && !localItems.length ? (
                                 <div className="asset-picker-empty" role="alert">
-                                    <FolderOpen />
+                                    <span className="asset-picker-empty-icon" aria-hidden="true">
+                                        <FolderOpen />
+                                    </span>
                                     <strong>{t("library.picker.loadFailedTitle")}</strong>
                                     <span>{t("library.picker.loadFailedDescription")}</span>
                                     <Button onClick={() => void remoteQuery.refetch()}>{t("common.retry")}</Button>
@@ -598,7 +600,9 @@ export function AssetLibraryPickerModal({
                                 </div>
                             ) : (
                                 <div className="asset-picker-empty">
-                                    <FolderOpen />
+                                    <span className="asset-picker-empty-icon" aria-hidden="true">
+                                        <FolderOpen />
+                                    </span>
                                     <strong>{isRecycleBin ? t("library.picker.recycleBinEmpty") : emptyTitle}</strong>
                                     <span>{isRecycleBin ? t("library.picker.recycleBinDescription") : activeUpload ? t("library.picker.emptyUploadDescription") : emptyDescription}</span>
                                 </div>

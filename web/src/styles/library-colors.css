@@ -11,7 +11,7 @@
     --library-content-radius: 15px;
     --library-primary: #1b1e2a;
     --library-primary-hover: #30374e;
-    --library-background: #edf4ff url("/images/home/aurora-background.png") center / cover fixed;
+    --library-background: #edf4ff url("/images/home/aurora-background.webp") center / cover fixed;
     --user-ink: var(--library-ink);
     --user-ink-muted: var(--library-muted);
     --user-ink-soft: var(--library-muted);

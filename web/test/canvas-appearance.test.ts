@@ -4,6 +4,7 @@ import {
     CANVAS_APPEARANCE_PRESETS,
     canvasAppearanceForPreset,
     canvasAppearanceForTheme,
+    canvasAppearanceOnOpen,
     canvasAppearanceValues,
     customCanvasAppearanceFromTheme,
     enterCustomCanvasAppearance,
@@ -39,6 +40,19 @@ afterEach(() => {
 });
 
 describe("canvas appearance persistence and presets", () => {
+    test("opening old light canvases starts dark and preserves their light appearance", () => {
+        const original = canvasAppearanceForPreset("pink");
+        const opened = canvasAppearanceOnOpen(original);
+        expect(resolveCanvasAppearance(opened, "light").baseTheme).toBe("dark");
+        expect(switchCanvasAppearanceTheme(opened, "light").preset).toEqual(original.preset);
+        expect(original.preset?.values.baseTheme).toBe("light");
+        expect(resolveCanvasAppearance(canvasAppearanceOnOpen(undefined), "light").baseTheme).toBe("dark");
+    });
+
+    test("opening a canvas retains its saved dark tuning", () => {
+        const tuned = updateCustomCanvasAppearance(canvasAppearanceForPreset("slate"), { gridOpacity: 17, backgroundBrightness: 4 }, "dark");
+        expect(canvasAppearanceOnOpen(tuned)).toEqual(tuned);
+    });
     const custom = {
         mode: "custom" as const,
         custom: { baseTheme: "light" as const, backgroundColor: "#DFE9E6", backgroundBrightness: -3, gridColor: "#345678", gridOpacity: 27 },

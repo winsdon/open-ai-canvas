@@ -1,6 +1,6 @@
 /* 意见反馈弹窗：类型卡片、按类型的填写指引、附件和底栏。颜色和圆角都取主题 token，明暗主题自动适配。 */
 .feedback-modal-root {
-    --feedback-background: linear-gradient(rgb(241 246 255 / 86%), rgb(241 246 255 / 94%)), url("/images/home/aurora-background.png") center / cover;
+    --feedback-background: linear-gradient(rgb(241 246 255 / 86%), rgb(241 246 255 / 94%)), url("/images/home/aurora-background.webp") center / cover;
     --feedback-paper: rgb(255 255 255 / 80%);
     --feedback-edge: #dce4f7;
     --feedback-selected: #e0e8ff;

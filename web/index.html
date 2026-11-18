@@ -74,8 +74,7 @@
         </style>
         <script>
             try {
-                var s = JSON.parse(localStorage.getItem("yingce:theme_store") || "{}");
-                var t = s.state && s.state.theme === "dark" ? "dark" : "light";
+                var t = /^\/(?:canvas\/[^/]+|share\/canvas\/[^/]+)\/?$/.test(location.pathname) ? "dark" : "light";
                 document.documentElement.classList.toggle("dark", t === "dark");
                 document.documentElement.style.colorScheme = t;
             } catch (e) {}

@@ -15,7 +15,7 @@
     --drama-library-secondary-bg: rgb(255 255 255 / 84%);
     --drama-library-shadow: 0 8px 28px rgb(72 110 201 / 7%);
     /* Keep the image's upper-left arc away from the panel edge at workspace widths. */
-    --drama-library-background: #edf4ff url("/images/home/aurora-background.png") right center / cover no-repeat;
+    --drama-library-background: #edf4ff url("/images/home/aurora-background.webp") right center / cover no-repeat;
     --foreground: var(--drama-library-ink);
     --user-ink: var(--drama-library-ink);
     --user-ink-muted: var(--drama-library-muted);

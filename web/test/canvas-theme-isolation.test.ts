@@ -10,6 +10,13 @@ afterEach(() => {
 });
 
 describe("canvas theme ownership", () => {
+    test("workspace starts light and still allows switching within the session", () => {
+        expect(useThemeStore.getInitialState().theme).toBe("light");
+        useThemeStore.getState().setTheme("dark");
+        expect(useThemeStore.getState().theme).toBe("dark");
+        useThemeStore.getState().setTheme("invalid" as "light");
+        expect(useThemeStore.getState().theme).toBe("dark");
+    });
     test("defaults to black while allowing an explicit light theme", () => {
         expect(useCanvasThemeStore.getInitialState().theme).toBe("dark");
         useCanvasThemeStore.getState().setTheme("light");
@@ -36,6 +43,6 @@ describe("canvas theme ownership", () => {
     });
     test("persistence source contract excludes transient route state", async () => {
         const source = await Bun.file(new URL("../src/stores/canvas/use-canvas-theme-store.ts", import.meta.url)).text();
-        expect(source).toContain('partialize: ({ theme }) => ({ theme })');
+        expect(source).toContain("partialize: ({ theme }) => ({ theme })");
     });
 });
