@@ -67,10 +67,18 @@ describe("changed-file formatting gate", () => {
 
     test("syntax errors are failures, not legacy-format skips", async () => {
         const repo = fixture({ "broken.ts": "const value = ;\n" });
-        repo.write("broken.ts", "const value = 1;\n");
+        repo.write("broken.ts", "const value = ; // still broken\n");
         repo.commit();
         await expect(repo.check()).rejects.toThrow();
         expect(repo.messages).toEqual([]);
+    });
+
+    test("allows fixing historical syntax errors", async () => {
+        const repo = fixture({ "broken.ts": "const value = ;\n" });
+        repo.write("broken.ts", "const value = 1;\n");
+        repo.commit();
+        await repo.check();
+        expect(repo.messages).not.toContain("Skipping legacy unformatted file: broken.ts");
     });
 
     test("unavailable explicit base SHA falls back to the head parent", async () => {

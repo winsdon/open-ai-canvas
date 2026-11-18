@@ -85,7 +85,9 @@ test("menu surfaces are explicitly scoped and old account inner overrides are re
     expect(css).toContain("@layer utilities");
     expect(css).toContain(".workspace-account-popover .ant-popover-container");
     expect(css).toContain("border: 0 !important");
-    expect(css).toContain("box-shadow: none !important");
+    expect(css).toContain("box-shadow: var(--workspace-popup-shadow, none) !important");
+    const languageStyles = readFileSync(new URL("../src/components/layout/language-menu.css", import.meta.url), "utf8");
+    expect(languageStyles).toContain("--workspace-popup-shadow: var(--shadow-lg)");
     expect(css).not.toContain(".ant-modal");
     expect(globals).not.toContain(".workspace-account-popover .ant-popover-inner");
     expect(globals).toContain('.app-unified-select[data-input-modality="keyboard"]:not(.ant-select-open)');
