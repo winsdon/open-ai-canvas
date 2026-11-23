@@ -1,12 +1,14 @@
 import { CollectionToolbar } from "@/components/layout/collection-toolbar";
 import { AppModal } from "@/components/ui/product/app-modal";
 import { App, Button, Dropdown, Input } from "antd";
+import { ListSearchInput } from "@/components/ui/base/list-search-input";
 import { Tooltip } from "@/components/ui/base/tooltip";
 
 import {
     Boxes,
     Check,
     ChevronDown,
+    ChevronRight,
     Clapperboard,
     FolderInput,
     FolderPlus,
@@ -29,6 +31,7 @@ import {
     Users,
     Info,
     LayoutGrid,
+    Store,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
@@ -63,6 +66,8 @@ import {
     type SkillSort,
 } from "@/services/api/skills";
 import { useUserStore } from "@/stores/use-user-store";
+
+import { useSkillAdministrationAccess } from "@/lib/skill-access";
 import { Select } from "@/components/ui/base/select";
 import { useSkillCuration, curationQuery, curationIcon, effectiveCurationRoot } from "@/components/skills/skill-curation-browser";
 import { SkillRecommendationsModal } from "@/components/skills/skill-recommendations-modal";
@@ -132,7 +137,7 @@ export default function SkillsPage() {
     const [installOpen, setInstallOpen] = useState(false);
     const [recommendationsOpen, setRecommendationsOpen] = useState(false);
     const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
-    const isAdmin = useUserStore((state) => state.user?.role === "admin");
+    const isAdmin = useSkillAdministrationAccess();
     const isLibraryScope = scope === "mine" || scope === "created";
     const libraryCategoryScope = scope === "created" ? "created" : "mine";
 
@@ -271,6 +276,7 @@ export default function SkillsPage() {
     };
 
     const openEditor = async (skill?: Skill) => {
+        if (!isAdmin) return;
         if (!skill) {
             setEditingSkill(null);
             setEditorOpen(true);
@@ -287,6 +293,7 @@ export default function SkillsPage() {
     };
 
     const openWorkbench = (skill: Skill) => {
+        if (!isAdmin || !skill.isOwner) return;
         setActiveSkill(null);
         navigate(`/skills/${encodeURIComponent(skill.skillId)}/edit`);
     };
@@ -328,6 +335,7 @@ export default function SkillsPage() {
     };
 
     const synchronizeSkill = async (skill: Skill) => {
+        if (!isAdmin) return;
         setMutatingID(skill.skillId);
         try {
             const result = await syncSkill(skill.skillId);
@@ -342,6 +350,7 @@ export default function SkillsPage() {
     };
 
     const confirmDelete = (skill: Skill) => {
+        if (!isAdmin) return;
         modal.confirm({
             title: `删除“${skill.skillName}”？`,
             content: "删除后，其他用户将无法继续使用该技能，已有加入和收藏关系也会一并移除。",
@@ -436,6 +445,7 @@ export default function SkillsPage() {
                 categoryLabel={!isLibraryScope && !categoryFiltered ? rootLabel || skillCategoryLabel(skill.tag, categories) : undefined}
                 libraryCategories={libraryCategories}
                 canCategorize={isLibraryScope}
+                canManage={isAdmin && skill.isOwner}
                 loading={mutatingID === skill.skillId}
                 onOpen={() => void openSkill(skill)}
                 onAdd={() => void toggleAdded(skill)}
@@ -463,13 +473,23 @@ export default function SkillsPage() {
                 className="min-h-[188px]"
                 icon="skills"
                 title={filtersActive ? (search.trim() ? `没有找到与“${search.trim()}”相关的技能` : "没有符合筛选条件的技能") : scope === "created" ? "还没有创建技能" : scope === "public" ? "技能广场还是空的" : "这里还没有技能"}
-                description={filtersActive ? "换一个关键词或分类，或清除筛选后查看全部。" : scope === "favorites" ? "收藏的公开技能会显示在这里。" : scope === "mine" ? "从技能广场加入后会显示在这里。" : "创建并公开第一个技能，其他用户就能直接加入使用。"}
+                description={
+                    filtersActive
+                        ? "换一个关键词或分类，或清除筛选后查看全部。"
+                        : scope === "favorites"
+                          ? "收藏的公开技能会显示在这里。"
+                          : scope === "mine"
+                            ? "从技能广场加入后会显示在这里。"
+                            : isAdmin
+                              ? "创建并公开第一个技能，其他用户就能直接加入使用。"
+                              : "管理员发布的公开技能会显示在这里。"
+                }
                 action={
                     filtersActive ? (
                         <Button onClick={resetFilters}>清除筛选</Button>
                     ) : scope === "mine" ? (
                         <Button onClick={() => selectScope("public")}>去技能广场</Button>
-                    ) : scope === "created" || scope === "public" ? (
+                    ) : isAdmin && (scope === "created" || scope === "public") ? (
                         <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setInstallOpen(true)}>
                             安装技能
                         </Button>
@@ -592,6 +612,14 @@ export default function SkillsPage() {
                     <section className="skills-results" aria-labelledby="skills-results-title">
                         <div className="skills-results-header">
                             <div className="skills-results-title">
+                                {viewLabel !== scopeLabel ? (
+                                    <>
+                                        <button type="button" className="skills-results-scope" onClick={() => selectScope(scope)}>
+                                            {scopeLabel}
+                                        </button>
+                                        <ChevronRight className="skills-results-separator" aria-hidden="true" />
+                                    </>
+                                ) : null}
                                 <h2 id="skills-results-title">{viewLabel}</h2>
                                 <span className="skills-results-count">{loading && !skills.length ? "—" : `${total} 个`}</span>
                             </div>
@@ -601,9 +629,11 @@ export default function SkillsPage() {
                                     active={filtersActive}
                                     onReset={resetFilters}
                                     trailing={
-                                        <Button className="skills-install-button" type="primary" icon={<Plus className="size-4" />} onClick={() => setInstallOpen(true)}>
-                                            安装技能
-                                        </Button>
+                                        isAdmin ? (
+                                            <Button className="skills-install-button" type="primary" icon={<Plus className="size-4" />} onClick={() => setInstallOpen(true)}>
+                                                安装技能
+                                            </Button>
+                                        ) : null
                                     }
                                 >
                                     <Input
@@ -737,19 +767,21 @@ export default function SkillsPage() {
                 onOpenWorkbench={openWorkbench}
                 onSync={(skill) => void synchronizeSkill(skill)}
             />
-            <SkillInstallModal
-                open={installOpen}
-                onClose={() => setInstallOpen(false)}
-                onInstalled={(skill) => {
-                    setInstallOpen(false);
-                    setActiveSkill(skill);
-                    reload();
-                }}
-                onManualCreate={() => {
-                    setInstallOpen(false);
-                    void openEditor();
-                }}
-            />
+            {isAdmin ? (
+                <SkillInstallModal
+                    open={installOpen}
+                    onClose={() => setInstallOpen(false)}
+                    onInstalled={(skill) => {
+                        setInstallOpen(false);
+                        setActiveSkill(skill);
+                        reload();
+                    }}
+                    onManualCreate={() => {
+                        setInstallOpen(false);
+                        void openEditor();
+                    }}
+                />
+            ) : null}
             <SkillRecommendationsModal
                 open={recommendationsOpen}
                 onClose={() => setRecommendationsOpen(false)}
@@ -760,17 +792,19 @@ export default function SkillsPage() {
                     }
                 }}
             />
-            <SkillEditorDrawer
-                open={editorOpen}
-                skill={editingSkill}
-                onClose={() => setEditorOpen(false)}
-                onSaved={(skill) => {
-                    setEditorOpen(false);
-                    setEditingSkill(null);
-                    setActiveSkill(skill);
-                    reload();
-                }}
-            />
+            {isAdmin ? (
+                <SkillEditorDrawer
+                    open={editorOpen}
+                    skill={editingSkill}
+                    onClose={() => setEditorOpen(false)}
+                    onSaved={(skill) => {
+                        setEditorOpen(false);
+                        setEditingSkill(null);
+                        setActiveSkill(skill);
+                        reload();
+                    }}
+                />
+            ) : null}
         </>
     );
 }
@@ -795,6 +829,7 @@ function SkillCard({
     categoryLabel,
     libraryCategories,
     canCategorize,
+    canManage,
     loading,
     onOpen,
     onAdd,
@@ -809,6 +844,7 @@ function SkillCard({
     categoryLabel?: string;
     libraryCategories: SkillLibraryCategory[];
     canCategorize: boolean;
+    canManage: boolean;
     loading: boolean;
     onOpen: () => void;
     onAdd: () => void;
@@ -827,9 +863,11 @@ function SkillCard({
     const likeLabel = `${skill.isLike ? "取消收藏" : "收藏"}，${skill.likeCount} 人已收藏`;
     const menuItems = [
         { key: "detail", label: "查看详情" },
-        ...(skill.isOwner
+        ...(canManage
             ? [{ key: "workbench", label: workbenchLabel }, { key: "edit", label: "编辑技能信息" }, { type: "divider" as const }, { key: "delete", label: "删除技能", danger: true }]
-            : [{ key: "toggle-added", label: skill.isAdded ? "从我的技能移除" : "加入我的技能", disabled: loading }]),
+            : skill.isOwner
+              ? []
+              : [{ key: "toggle-added", label: skill.isAdded ? "从我的技能移除" : "加入我的技能", disabled: loading }]),
     ];
     return (
         <article className={cn("product-collection-card skill-tile", skill.isAdded && "is-added")} data-accent={skillAccent(accentKey)}>
@@ -890,7 +928,7 @@ function SkillCard({
                 </span>
                 {/* 次要操作：hover / focus-within 显示，触屏常显；菜单展开时保持可见。 */}
                 <div className="skill-tile-actions">
-                    {skill.isOwner ? (
+                    {canManage ? (
                         <Tooltip title={workbenchLabel}>
                             <button type="button" className="product-icon-button skill-tile-edit" aria-label={`${workbenchLabel}：${skill.skillName}`} onClick={onOpenWorkbench}>
                                 <Pencil />
