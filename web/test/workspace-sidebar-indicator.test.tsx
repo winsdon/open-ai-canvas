@@ -31,8 +31,11 @@ dom.setTimeout = ((callback: () => void) => {
 dom.clearTimeout = ((id: number) => {
     tasks.delete(id);
 }) as typeof dom.clearTimeout;
+// 只覆盖本文件需要的几何与动画；保留原描述符并在 afterAll 恢复，避免影响同进程内后续测试文件。
+const prototypeOriginals = new Map(["animate", "getBoundingClientRect"].map((key) => [key, Object.getOwnPropertyDescriptor(dom.HTMLElement.prototype, key)]));
 Object.defineProperty(dom.HTMLElement.prototype, "animate", {
     configurable: true,
+    writable: true,
     value: (keyframes: Keyframe[]) => {
         animations.push(keyframes);
         return { cancel() {} };
@@ -40,6 +43,7 @@ Object.defineProperty(dom.HTMLElement.prototype, "animate", {
 });
 Object.defineProperty(dom.HTMLElement.prototype, "getBoundingClientRect", {
     configurable: true,
+    writable: true,
     value: function (this: HTMLElement) {
         const top = { canvas: 10, plugins: 110, skills: 210 }[this.dataset.navId || ""] || 0;
         return { left: 0, top, width: 150, height: 45, right: 150, bottom: top + 45, x: 0, y: top, toJSON() {} };
@@ -115,6 +119,10 @@ afterEach(async () => {
 });
 afterAll(() => {
     dom.happyDOM.abort();
+    for (const [key, descriptor] of prototypeOriginals) {
+        if (descriptor) Object.defineProperty(dom.HTMLElement.prototype, key, descriptor);
+        else Reflect.deleteProperty(dom.HTMLElement.prototype, key);
+    }
     for (const [key, value] of originals) {
         if (value) Object.defineProperty(globalThis, key, value);
         else Reflect.deleteProperty(globalThis, key);
