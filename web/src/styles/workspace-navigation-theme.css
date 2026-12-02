@@ -320,6 +320,15 @@
     box-shadow: none;
     color: var(--workspace-nav-icon);
 }
+/* globals.css 的 `> :first-child` 按线条图标收成 16px；礼盒容器需与内部 SVG 同尺寸，否则会压住「积分」文字。 */
+.app-user-workspace .app-workspace-topbar-credit-pill > .app-workspace-credit-gift:first-child,
+.app-user-workspace .app-workspace-topbar-credit-pill > .app-workspace-credit-gift:first-child svg {
+    width: 20px;
+    height: 20px;
+}
+.app-user-workspace.app-product-workspace .app-workspace-topbar-credit-pill {
+    gap: 6px;
+}
 .creation-platform-brand {
     display: inline-flex;
     min-width: 0;
@@ -343,23 +352,6 @@
 }
 .creation-platform-name {
     font-size: 18px;
-}
-.creation-open-window {
-    display: inline-flex;
-    min-height: 36px;
-    align-items: center;
-    gap: 8px;
-    padding: 0 12px;
-    border-inline: 1px solid var(--workspace-nav-border);
-    color: var(--workspace-nav-muted);
-    font-size: var(--fs-ui);
-}
-.creation-open-window svg {
-    width: 17px;
-    height: 17px;
-}
-.creation-open-window:hover {
-    color: var(--workspace-nav-accent);
 }
 .app-user-workspace.app-product-workspace :is(.app-workspace-sidebar, .app-workspace-topbar) :is(button, a):focus-visible {
     outline: 2px solid var(--workspace-nav-focus);
@@ -398,9 +390,6 @@
     }
     .creation-platform-name {
         font-size: 15px;
-    }
-    .creation-open-window {
-        display: none;
     }
 }
 @media (max-width: 640px) {

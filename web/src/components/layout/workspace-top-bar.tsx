@@ -1,4 +1,4 @@
-import { ChevronRight, ExternalLink, PanelLeftClose, PanelLeftOpen, UserPlus } from "lucide-react";
+import { ChevronRight, PanelLeftClose, PanelLeftOpen, UserPlus } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "@/i18n";
@@ -34,7 +34,7 @@ export function WorkspaceTopBar({ sidebarOpen, onToggleSidebar }: { sidebarOpen:
     const creditsEnabled = useUserStore((state) => state.features.creditsEnabled);
     const teamsEnabled = useUserStore((state) => state.features.teamsEnabled);
     const BalanceMark = useThemePack()?.creditMark ?? WorkspaceCreditGiftMark;
-    const { pathname, search, hash } = useLocation();
+    const { pathname } = useLocation();
     const teamId = teamIdFromPath(pathname);
     const { availableMicrocredits } = useWalletBalance(user?.id, creditsEnabled && !teamsEnabled);
     const overview = useSpaceCreditOverview();
@@ -107,10 +107,6 @@ export function WorkspaceTopBar({ sidebarOpen, onToggleSidebar }: { sidebarOpen:
                     ) : null}
                     {user ? <SystemAnnouncementCenter userId={user.id} className="app-workspace-topbar-icon-button" autoOpen /> : null}
                     <AnimatedThemeToggler className="app-workspace-topbar-icon-button" theme={theme} onThemeChange={setTheme} aria-label={t("shell.toggleTheme")} />
-                    <a href={`${pathname}${search}${hash}`} target="_blank" rel="noopener noreferrer" className="creation-open-window" aria-label="在新窗口打开">
-                        <ExternalLink aria-hidden="true" />
-                        <span>新窗口打开</span>
-                    </a>
                 </div>
                 <WorkspaceAccountMenu />
             </div>
