@@ -528,7 +528,7 @@ export default function PluginsPage() {
                                                 setCategoryFilter("all");
                                                 setStatusFilter("all");
                                                 setTrustFilter("all");
-                                            setUpstreamFilter("all");
+                                                setUpstreamFilter("all");
                                             }}
                                         >
                                             清除筛选

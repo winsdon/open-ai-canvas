@@ -78,6 +78,8 @@ const skill: Skill = {
     isAdded: true,
     isOwner: true,
 };
+// 路梦卡片左上角保留 32px 技能图标；封面断言只看图标容器以外的图片。
+const showcaseImage = (root: ParentNode) => Array.from(root.querySelectorAll("img")).find((image) => !image.closest(".skill-tile-glyph")) ?? null;
 const file = { path: "SKILL.md", kind: "markdown", mimeType: "text/markdown", size: 30, sha256: "hash" };
 const cover = { type: "image", showcaseUri: "", showcaseUrl: "/skill-covers/shot-board.webp" } as const;
 const clip = { type: "video", showcaseUri: "", showcaseUrl: "https://media.example.com/storyboard.mp4" } as const;
@@ -150,7 +152,7 @@ test("普通用户能在真实技能页浏览正文，旧技能所有者也没�
     expect(host.textContent).toContain("按行业推荐");
     expect(host.textContent).not.toContain("安装技能");
     expect(host.querySelector(".skill-tile-edit")).toBeNull();
-    expect(host.querySelector(".skill-tile img")).toBeNull();
+    expect(showcaseImage(host.querySelector(".skill-tile")!)).toBeNull();
     await act(async () => host.querySelector<HTMLButtonElement>('button[title="已有技能"]')!.click());
     const detail = document.querySelector(".skill-package-shell")!;
     expect(detail.textContent).toContain("工作法正文");
@@ -350,7 +352,7 @@ test("精选技能定位到 GitHub 子目录，管理员能单独同步平台维
             </MemoryRouter>,
         ),
     );
-    expect(host.querySelector(".skill-tile img")).toBeNull();
+    expect(showcaseImage(host.querySelector(".skill-tile")!)).toBeNull();
     await act(async () => host.querySelector<HTMLButtonElement>('button[title="已有技能"]')!.click());
     const detail = document.querySelector(".skill-package-shell")!;
     expect(detail.querySelector("header img")).toBeNull();
@@ -378,14 +380,14 @@ test("技能卡片和详情显示首张图片，封面加载失败时仍可打�
         ),
     );
     const card = host.querySelector(".skill-tile")!;
-    const cardImage = card.querySelector("img")!;
+    const cardImage = showcaseImage(card)!;
     expect(cardImage.getAttribute("src")).toBe(cover.showcaseUrl);
     expect(cardImage.getAttribute("loading")).toBe("lazy");
     expect(card.querySelector('button[aria-label="放大查看技能展示图"]')).toBeNull();
     await act(async () => {
         cardImage.dispatchEvent(new Event("error"));
     });
-    expect(card.querySelector("img")).toBeNull();
+    expect(showcaseImage(card)).toBeNull();
     expect(card.textContent).toContain(skill.description);
     await act(async () => card.querySelector<HTMLButtonElement>(".skill-tile-open")!.click());
     const detail = document.querySelector(".skill-package-shell")!;
