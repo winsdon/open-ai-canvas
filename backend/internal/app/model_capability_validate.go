@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -202,7 +203,33 @@ func validateVideoCapabilityConfig(value *VideoCapabilityConfig) error {
 	if len(value.Operations) == 0 || strings.TrimSpace(value.DefaultOperation) == "" || !containsCapabilityString(value.Operations, value.DefaultOperation) {
 		return BadAuthRequest("请至少配置一个生成模式，并选择默认模式")
 	}
+	if err := validateVideoPresetVoices(value.PresetVoices); err != nil {
+		return err
+	}
 	return validateVideoProcessingConfig(value.Processing, value.DefaultOperation)
+}
+
+// maxVideoPresetVoiceOptions 限制后台可配置的候选音色数量，避免节点面板被过长列表撑开。
+const maxVideoPresetVoiceOptions = 50
+
+var videoPresetVoicePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_.-]{0,63}$`)
+
+func validateVideoPresetVoices(value *VideoPresetVoicesConfig) error {
+	if value == nil {
+		return nil
+	}
+	if len(value.Values) == 0 || len(value.Values) > maxVideoPresetVoiceOptions {
+		return BadAuthRequest(fmt.Sprintf("预设音色数量必须在 1-%d 之间", maxVideoPresetVoiceOptions))
+	}
+	for _, voice := range value.Values {
+		if !videoPresetVoicePattern.MatchString(voice) {
+			return BadAuthRequest("预设音色 ID 只能包含小写字母、数字、下划线、点和短横线：" + voice)
+		}
+	}
+	if value.Max < 1 || value.Max > MaxVideoPresetVoices || value.Max > len(value.Values) {
+		return BadAuthRequest(fmt.Sprintf("预设音色最多选择数必须在 1-%d 之间，且不超过音色数量", MaxVideoPresetVoices))
+	}
+	return nil
 }
 
 func validateVideoProcessingConfig(value *VideoProcessingConfig, operation string) error {

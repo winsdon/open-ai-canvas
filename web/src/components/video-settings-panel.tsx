@@ -8,7 +8,8 @@ import { boolConfig, isSeedanceFastModel, isSeedanceVideoConfig, normalizeSeedan
 import { isVolcengineArkVideoProtocol } from "@/lib/model-protocols";
 import { type CanvasTheme } from "@/lib/canvas-theme";
 import { formatVideoResolutionLabel, isVideoResolutionMatch, normalizeVideoDuration, videoDimensionsForRatioAndResolution, videoResolutionComparisonKey, VIDEO_DURATION_MIN } from "@/lib/video-generation-options";
-import { modelCapabilityConfigFor, resolveVideoRatioValue, resolveVideoResolutionValue, videoDurationOptions, videoProfileForOperation, type VideoCapabilityConfig } from "@/lib/model-capabilities";
+import { modelCapabilityConfigFor, resolveVideoRatioValue, resolveVideoResolutionValue, videoDurationOptions, videoProfileForOperation, type VideoCapabilityConfig, type VideoPresetVoicesConfig } from "@/lib/model-capabilities";
+import { formatPresetVoices, selectedPresetVoices, togglePresetVoice } from "@/lib/video-preset-voices";
 import { modelOptionName, resolveModelChannel, resolveModelRequestConfig, type AiConfig } from "@/stores/use-config-store";
 
 const sizeOptions = [
@@ -24,6 +25,8 @@ type VideoSettingsPanelProps = {
     operation?: string;
     config: AiConfig;
     onConfigChange: (key: "vquality" | "size" | "videoSeconds" | "videoGenerateAudio" | "videoWatermark" | "videoArkPrivateAssetUpload", value: string) => void;
+    /** 提供时才显示预设音色按钮；调用方负责把逗号分隔的音色 ID 写回节点。 */
+    onPresetVoicesChange?: (value: string) => void;
     theme: CanvasTheme;
     showTitle?: boolean;
     className?: string;
@@ -38,7 +41,7 @@ export function VideoSettingsPanel(props: VideoSettingsPanelProps) {
     );
 }
 
-function VideoSettingsControls({ config, operation, onConfigChange, theme, showTitle = true, className = "w-[292px] space-y-3" }: VideoSettingsPanelProps) {
+function VideoSettingsControls({ config, operation, onConfigChange, onPresetVoicesChange, theme, showTitle = true, className = "w-[292px] space-y-3" }: VideoSettingsPanelProps) {
     const modelProfile = modelCapabilityConfigFor(config, config.model).video!;
     const profile = operation ? videoProfileForOperation(modelProfile, operation) : modelProfile;
     const priceTiers = modelPriceTiers(config);
@@ -50,7 +53,17 @@ function VideoSettingsControls({ config, operation, onConfigChange, theme, showT
     }
 
     return (
-        <VideoProfileControls profile={profile} config={config} protocol={resolveModelRequestConfig(config, config.model).interfaceType} priceTiers={priceTiers} theme={theme} onConfigChange={onConfigChange} showTitle={showTitle} className={className} />
+        <VideoProfileControls
+            profile={profile}
+            config={config}
+            protocol={resolveModelRequestConfig(config, config.model).interfaceType}
+            priceTiers={priceTiers}
+            theme={theme}
+            onConfigChange={onConfigChange}
+            onPresetVoicesChange={onPresetVoicesChange}
+            showTitle={showTitle}
+            className={className}
+        />
     );
 }
 
@@ -61,11 +74,12 @@ export function VideoProfileControls({
     priceTiers = [],
     theme,
     onConfigChange,
+    onPresetVoicesChange,
     showTitle,
     className,
 }: Omit<VideoSettingsPanelProps, "config"> & {
     profile: VideoCapabilityConfig;
-    config: Partial<Pick<AiConfig, "size" | "vquality" | "videoSeconds" | "videoGenerateAudio" | "videoWatermark">>;
+    config: Partial<Pick<AiConfig, "size" | "vquality" | "videoSeconds" | "videoGenerateAudio" | "videoWatermark" | "videoPresetVoices">>;
     protocol?: string;
     priceTiers?: ReturnType<typeof modelPriceTiers>;
 }) {
@@ -135,8 +149,31 @@ export function VideoProfileControls({
                         </div>
                     </SettingGroup>
                 ) : null}
+                {profile.presetVoices && onPresetVoicesChange ? <PresetVoiceControl voices={profile.presetVoices} value={config.videoPresetVoices} theme={theme} onChange={onPresetVoicesChange} /> : null}
             </div>
         </ImageSettingsTheme>
+    );
+}
+
+function PresetVoiceControl({ voices, value, theme, onChange }: { voices: VideoPresetVoicesConfig; value?: string; theme: CanvasTheme; onChange: (value: string) => void }) {
+    const selected = selectedPresetVoices(value, { presetVoices: voices });
+    return (
+        <SettingGroup title={`预设音色（最多 ${voices.max} 个）`} color={theme.node.muted}>
+            <div className="grid grid-cols-3 gap-2">
+                {voices.values.map((voice) => {
+                    const index = selected.indexOf(voice);
+                    return (
+                        <OptionPill key={voice} selected={index >= 0} disabled={index < 0 && selected.length >= voices.max} theme={theme} onClick={() => onChange(formatPresetVoices(togglePresetVoice(selected, voice, voices.max)))}>
+                            {voice}
+                            {index >= 0 ? <span className="ml-1 opacity-60">{index}</span> : null}
+                        </OptionPill>
+                    );
+                })}
+            </div>
+            <div className="text-[var(--fs-tiny)] leading-snug" style={{ color: theme.node.muted }}>
+                按选择顺序编号，在提示词里用 &lt;AUDIO_0&gt;、&lt;AUDIO_1&gt; 指定说话人
+            </div>
+        </SettingGroup>
     );
 }
 

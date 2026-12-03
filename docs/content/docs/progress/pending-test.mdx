@@ -19,6 +19,13 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 - Chrome 已用实际绘图弹窗和隔离数据确认首次落笔、工具切换、保存和重开均正常，启用画笔时绘图区尺寸与可见区域一致。
 - [ ] 在登录后的画布首次打开空白绘图和已有笔迹的绘图，确认进入后可以直接画。切换到其他工具再切回画笔，确认笔迹可保存并在重新打开后显示。
 
+## Grok 视频预设音色
+
+- [ ] 后台给 `grok-imagine-video-1.5` 开启「预设音色」并保存，重新打开后音色列表与最多选择数不丢失；老版 `grok-imagine-video` 不出现该配置。
+- [ ] 画布视频节点选 1–3 个音色，选满后其余按钮禁用，明暗主题下选中态清楚；切到其他视频模型后音色按钮消失，提交的任务不带 `voices`；切回 1.5 后原选择保留（与分辨率等视频设置一致）。
+- [ ] 选 eve、提示词写 `<AUDIO_0>` 生成 5 秒视频，核对上游收到 `reference_audios` 且口型、音色正确。
+- 已验证：后端 `TestOfficialXAIVideoMapsPresetVoicesToReferenceAudios`、`TestNormalizeVideoPresetVoices`，前端 `video-preset-voices`、`canvas-video-preset-voices` 测试通过，`bun run typecheck`、`bun run lint` 通过；用 kaola 中转直接请求确认未知音色返回 400、`eve` 生成的视频带非静音音轨。隔离实例的 Chrome 已验证：后台开关、音色列表规范化和保存回读，老模型不显示该配置；画布选音色的编号、选满禁用、取消后重排，明暗主题下的选中和禁用态；提交的任务带 `providerOptions.xai-video.voices`（按选择顺序），切到老模型后不带。因账号无积分，任务在创建时被拒，未发到上游，经插件到 xAI 的应用内完整生成仍未验证。
+
 ## 画布生成与保存
 
 - [ ] 在空视频节点提交超长提示词，缩短后再次生成。刷新曾卡在准备阶段的节点，核对已有任务继续恢复、未提交的节点可重新生成。

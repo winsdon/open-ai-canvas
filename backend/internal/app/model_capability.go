@@ -119,6 +119,39 @@ type VideoCapabilityConfig struct {
 	// Processing 只用于 kind=processing 的视频处理 provider（如画质增强），
 	// 生成类模型保持 nil。
 	Processing *VideoProcessingConfig `json:"processing,omitempty"`
+	// PresetVoices 是上游内置音色（如 xAI 的 eve、leo），前端按顺序提交到 providerOptions.<协议>.voices。
+	PresetVoices *VideoPresetVoicesConfig `json:"presetVoices,omitempty"`
+}
+
+// VideoPresetVoicesConfig 声明可选的上游预设音色和单次最多选择个数。
+type VideoPresetVoicesConfig struct {
+	Values []string `json:"values"`
+	Max    int      `json:"max"`
+}
+
+// MaxVideoPresetVoices 是单次请求可携带的预设音色上限（xAI reference_audios 最多 3 个）。
+const MaxVideoPresetVoices = 3
+
+// normalizeVideoPresetVoices 去空白、转小写、去重，并把 max 收敛到 1–3 且不超过音色个数；没有有效音色时返回 nil。
+func normalizeVideoPresetVoices(input *VideoPresetVoicesConfig) *VideoPresetVoicesConfig {
+	if input == nil {
+		return nil
+	}
+	values := make([]string, 0, len(input.Values))
+	for _, raw := range input.Values {
+		voice := strings.ToLower(strings.TrimSpace(raw))
+		if voice != "" && !slices.Contains(values, voice) {
+			values = append(values, voice)
+		}
+	}
+	if len(values) == 0 {
+		return nil
+	}
+	limit := input.Max
+	if limit <= 0 || limit > MaxVideoPresetVoices {
+		limit = MaxVideoPresetVoices
+	}
+	return &VideoPresetVoicesConfig{Values: values, Max: min(limit, len(values))}
 }
 
 func (video *VideoCapabilityConfig) maxImagesFor(operation string) int {
@@ -350,6 +383,7 @@ func NormalizeModelCapabilityConfigForModel(capability string, protocol string, 
 			}
 		}
 	}
+	resolvedVideo.PresetVoices = normalizeVideoPresetVoices(video.PresetVoices)
 	resolvedVideo.ModeLimits = nil
 	resolvedVideo.attachmentsOnly = false
 	resolvedVideo.providerID, resolvedVideo.providerModel = protocol, modelName

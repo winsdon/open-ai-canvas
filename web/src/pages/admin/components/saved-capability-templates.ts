@@ -85,6 +85,7 @@ const shapes: Record<SavedCapabilityTemplate["capability"], Shape> = {
         operations: strings,
         defaultOperation: "string",
         processing: { fpsPolicy: "string", fpsOptions: ["number"], maxSourceSeconds: "number" },
+        presetVoices: { values: strings, max: "number" },
     },
 };
 

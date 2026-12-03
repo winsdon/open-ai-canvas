@@ -730,19 +730,28 @@ add({
   })
 });
 
+// xAI 预设音色：providerOptions.xai-video.voices 是音色 ID 数组，按顺序对应提示词里的 <AUDIO_0>…<AUDIO_2>。
+// 字符串的 $len 是字符数、$map 结果为空，两者不等即判定为非数组。
+const xaiVoices = ref("request.providerOptions.xai-video.voices");
+
 add({
-  id: "xai-video", providerId: "xai-video", name: "xAI Video", vendor: "xAI", capability: "video", version: "2.0.3",
+  id: "xai-video", providerId: "xai-video", name: "xAI Video", vendor: "xAI", capability: "video", version: "2.0.4",
   videoReferences: numberedImages("reference-only-images"),
   baseUrl: "https://api.x.ai", auth: bearer, params: videoParams, requiresPublicMediaUrls: true,
   validations: [
     { assert: { $lte: [len(filter(ref("request.images"), "media", { $in: [ref("media.role"), ["first_frame", "last_frame"]] })), 1] }, message: "xAI Video 最多支持一个帧输入，当前 profile 不支持尾帧" },
-    { assert: { $not: { $and: [gt(len(filter(ref("request.images"), "media", { $in: [ref("media.role"), ["first_frame", "last_frame"]] })), 0), gt(len(filter(ref("request.images"), "media", { $in: [ref("media.role"), ["reference_image", "subject_reference", "style_reference"]] })), 0)] } }, message: "xAI Video 不能同时混用起始帧和角色参考图" }
+    { assert: { $not: { $and: [gt(len(filter(ref("request.images"), "media", { $in: [ref("media.role"), ["first_frame", "last_frame"]] })), 0), gt(len(filter(ref("request.images"), "media", { $in: [ref("media.role"), ["reference_image", "subject_reference", "style_reference"]] })), 0)] } }, message: "xAI Video 不能同时混用起始帧和角色参考图" },
+    { assert: eq(len(xaiVoices), len(map(xaiVoices, "voice", ref("voice")))), message: "xAI Video 的预设音色必须是数组" },
+    { assert: lte(len(xaiVoices), 3), message: "xAI Video 最多选择 3 个预设音色" },
+    { assert: eq(len(filter(xaiVoices, "voice", eq(len(trim(ref("voice"))), 0))), 0), message: "xAI Video 的预设音色 ID 不能为空" },
+    { assert: { $or: [eq(len(xaiVoices), 0), eq(ref("request.model"), "grok-imagine-video-1.5")] }, message: "只有 grok-imagine-video-1.5 支持预设音色" }
   ],
   create: jsonCreate("/v1/videos/generations", {
     model: ref("request.model"), prompt: ref("request.prompt"), duration: conditional(gt(ref("request.duration"), 0), ref("request.duration"), 6),
     aspect_ratio: coalesce(ref("request.aspectRatio"), "16:9"), resolution: coalesce(ref("request.resolution"), "720p"),
     image: conditional(gt(len(mediaWithRoles("request.images", ["first_frame", ""])), 0), { url: firstMediaFieldWithRoles("request.images", ["first_frame", ""], "value") }),
-    reference_images: omit(map(filter(ref("request.images"), "media", { $in: [ref("media.role"), ["reference_image", "subject_reference", "style_reference"]] }), "media", { url: ref("media.value") }))
+    reference_images: omit(map(filter(ref("request.images"), "media", { $in: [ref("media.role"), ["reference_image", "subject_reference", "style_reference"]] }), "media", { url: ref("media.value") })),
+    reference_audios: omit(map(xaiVoices, "voice", { voice_id: lower(trim(ref("voice"))) }))
   }),
   poll: { method: "GET", path: "/v1/videos/{{taskId}}" }, response: asyncResponse("video", {
     taskId: coalesce(ref("response.request_id"), ref("response.id"), ref("response.task_id"), ref("response.taskId"), ref("response.data.id"), ref("taskId")),

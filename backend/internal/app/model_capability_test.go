@@ -1,6 +1,7 @@
 package app
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -207,6 +208,50 @@ func TestNormalizeVideoCapabilityInheritsTotalReferenceDurationsFromPreset(t *te
 				t.Fatalf("total reference audio duration = %v, want %d seconds or nil for zero", limit, tc.audioSeconds)
 			}
 		})
+	}
+}
+
+func TestNormalizeVideoPresetVoices(t *testing.T) {
+	normalize := func(voices *VideoPresetVoicesConfig) (*ModelCapabilityConfig, error) {
+		profile := DefaultModelCapabilityConfigForModel("xai-video", "grok-imagine-video-1.5")
+		profile.Video.PresetVoices = voices
+		return NormalizeModelCapabilityConfigForModel("video", "xai-video", "grok-imagine-video-1.5", profile)
+	}
+
+	normalized, err := normalize(&VideoPresetVoicesConfig{Values: []string{" Eve ", "leo", "EVE", ""}, Max: 5})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := &VideoPresetVoicesConfig{Values: []string{"eve", "leo"}, Max: 2}
+	if got := normalized.Video.PresetVoices; got == nil || !slices.Equal(got.Values, want.Values) || got.Max != want.Max {
+		t.Fatalf("presetVoices = %#v, want %#v", got, want)
+	}
+
+	// 保存后再读出时字段不能丢失。
+	raw, err := json.Marshal(normalized)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := DecodeModelCapabilityConfig(string(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := decoded.Video.PresetVoices; got == nil || !slices.Equal(got.Values, want.Values) || got.Max != want.Max {
+		t.Fatalf("round-trip presetVoices = %#v", got)
+	}
+
+	for _, voices := range []*VideoPresetVoicesConfig{nil, {Values: []string{" ", ""}, Max: 3}} {
+		normalized, err := normalize(voices)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if normalized.Video.PresetVoices != nil {
+			t.Fatalf("empty voices must normalize to nil: %#v", normalized.Video.PresetVoices)
+		}
+	}
+
+	if _, err := normalize(&VideoPresetVoicesConfig{Values: []string{"eve voice"}, Max: 1}); err == nil || !strings.Contains(err.Error(), "预设音色 ID") {
+		t.Fatalf("invalid voice id error = %v", err)
 	}
 }
 

@@ -266,6 +266,7 @@ export function VideoCapabilityPreview({ profile, model, protocol }: { profile: 
                     theme={theme}
                     className="space-y-3"
                     onConfigChange={() => {}}
+                    onPresetVoicesChange={() => {}}
                 />
             )}
         </ModelCapabilityPreview>

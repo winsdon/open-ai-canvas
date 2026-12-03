@@ -8,6 +8,7 @@ import { seedream55ImagePresets } from "./seedream-image-presets";
 import { type WorkflowVideoFieldLike, workflowImageCapabilityConfig, workflowVideoCapabilityConfig } from "./model-capabilities-workflow";
 import videoModelPresets from "../../../backend/internal/app/video_model_presets.json";
 import { resolveWorkflowVideoScreenSpec } from "./video-screen-specs";
+import { normalizePresetVoices } from "./video-preset-voices";
 
 export {
     workflowFieldChoiceValues,
@@ -138,7 +139,11 @@ export type VideoCapabilityConfig = {
     defaultOperation: string;
     /** 仅 kind=processing 的视频处理模型（如画质增强）配置；生成模型为空。 */
     processing?: VideoProcessingConfig;
+    /** 上游内置音色（如 xAI 的 eve、leo），按选择顺序提交到 providerOptions.<协议>.voices。 */
+    presetVoices?: VideoPresetVoicesConfig;
 };
+
+export type VideoPresetVoicesConfig = { values: string[]; max: number };
 
 export type VideoProcessingFpsPolicy = "keep_source" | "user_select";
 
@@ -221,6 +226,7 @@ export function normalizeModelCapabilityConfig(config: ModelCapabilityConfig): M
                   defaultResolution: normalizeCapabilityString(config.video.defaultResolution),
                   operations: normalizeCapabilityStrings(config.video.operations),
                   defaultOperation: normalizeCapabilityString(config.video.defaultOperation),
+                  presetVoices: normalizePresetVoices(config.video.presetVoices),
               })
             : undefined,
     };

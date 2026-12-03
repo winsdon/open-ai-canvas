@@ -31,7 +31,9 @@ import {
     type ModelCapabilityConfig,
     type TextCapabilityConfig,
     type VideoCapabilityConfig,
+    type VideoPresetVoicesConfig,
 } from "@/lib/model-capabilities";
+import { MAX_PRESET_VOICES, defaultPresetVoices, normalizePresetVoices, parsePresetVoiceList } from "@/lib/video-preset-voices";
 import type { ModelProtocol, ModelProtocolDefinition, ModelProtocolWorkflow } from "@/lib/model-protocols";
 import { ImageParameterChoices, ImageParameterSchemaEditor, ImageParameterSizeEditor } from "@/components/image-parameter-fields";
 import { updateImageParameterSchema, resolveImageParameters, type ImageParameter } from "@/lib/image-parameters";
@@ -99,6 +101,8 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
             <BooleanField label="水印" value={profile.watermark} disabled={disabled} onChange={(watermark) => update({ watermark })} />
         </div>
     );
+    const suggestedVoices = defaultPresetVoices(protocol, model);
+    const presetVoiceFields = suggestedVoices || profile.presetVoices ? <PresetVoiceFields value={profile.presetVoices} suggested={suggestedVoices} disabled={disabled} onChange={(presetVoices) => update({ presetVoices })} /> : null;
     // 视频处理模型（画质增强等）：帧率策略与源视频时长上限；生成模型不显示。
     const processing = profile.processing;
     const depthProcessing = profile.defaultOperation === "depth";
@@ -171,6 +175,7 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                                 />
                             </>
                         ) : null}
+                        {presetVoiceFields}
                     </ReferenceCard>
                     <ReferenceCard title="视频引用" description="视频数量、大小与时长限制">
                         <NumberField label="参考视频最多段数" value={profile.references.maxVideos} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxVideos: value || 0 })} />
@@ -351,6 +356,7 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                                 onChange={(value) => updateReferences({ maxTotalAudioDurationSeconds: value ?? 0 })}
                             />
                         </div>
+                        {presetVoiceFields}
                     </CapabilityGroup>
 
                     <CapabilityGroup title="通用限制" description="不属于单一媒体类型的请求与输出约束">
@@ -854,6 +860,43 @@ function CapabilityBlock({ title, children }: { title: string; children: ReactNo
             <div className="admin-capability-block-title">{title}</div>
             <div className="space-y-2">{children}</div>
         </section>
+    );
+}
+
+// 预设音色是上游内置的音色 ID（不是音频文件）；画布按选择顺序提交，提示词用 <AUDIO_0>… 指定说话人。
+function PresetVoiceFields({ value, suggested, disabled, onChange }: { value?: VideoPresetVoicesConfig; suggested?: VideoPresetVoicesConfig; disabled: boolean; onChange: (value: VideoPresetVoicesConfig | undefined) => void }) {
+    const enabled = Boolean(value);
+    const voicesText = value?.values.join(", ") ?? "";
+    return (
+        <div className="admin-capability-preset-voices col-span-full grid gap-3 rounded-md border border-border/60 px-3 py-2">
+            <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                    <div className="text-xs font-medium">预设音色</div>
+                    <div className="text-[var(--fs-tiny)] text-foreground/45">上游内置音色 ID，画布视频节点可多选，提示词用 &lt;AUDIO_0&gt; 等指定说话人</div>
+                </div>
+                <Switch aria-label="启用预设音色" size="sm" disabled={disabled || (!value && !suggested)} checked={enabled} onChange={(checked) => onChange(checked ? (value ?? suggested) : undefined)} />
+            </div>
+            {value ? (
+                <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                    <Field label="音色 ID（逗号分隔，按顺序展示）">
+                        <Input key={voicesText} disabled={disabled} defaultValue={voicesText} placeholder="例如：eve, ara, leo" onBlur={(event) => onChange(normalizePresetVoices({ values: parsePresetVoiceList(event.target.value), max: value.max }))} />
+                    </Field>
+                    <NumberField
+                        label={`单次最多选择（1–${Math.min(MAX_PRESET_VOICES, value.values.length)}）`}
+                        value={value.max}
+                        min={1}
+                        max={Math.min(MAX_PRESET_VOICES, value.values.length)}
+                        disabled={disabled}
+                        onChange={(max) => onChange(normalizePresetVoices({ ...value, max: max || 1 }))}
+                    />
+                    {suggested && suggested.values.join(",") !== value.values.join(",") ? (
+                        <button type="button" className="justify-self-start text-xs font-medium underline underline-offset-2 focus-visible:ring-2" disabled={disabled} onClick={() => onChange(suggested)}>
+                            恢复建议音色（{suggested.values.join("、")}）
+                        </button>
+                    ) : null}
+                </div>
+            ) : null}
+        </div>
     );
 }
 

@@ -388,6 +388,8 @@ export type CanvasNodeMetadata = {
     vquality?: string;
     generateAudio?: string;
     watermark?: string;
+    /** 预设音色 ID，逗号分隔；顺序对应提示词里的 <AUDIO_n>。 */
+    presetVoices?: string;
     audioVoice?: string;
     audioMode?: string;
     audioVoiceBindings?: Array<{ characterNodeId: string; audioNodeId: string }>;

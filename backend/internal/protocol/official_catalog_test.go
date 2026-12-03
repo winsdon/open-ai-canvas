@@ -1078,6 +1078,58 @@ func TestOfficialGrokImageMapsAspectAndResolution(t *testing.T) {
 	}
 }
 
+func TestOfficialXAIVideoMapsPresetVoicesToReferenceAudios(t *testing.T) {
+	adapter := officialPackageAdapter(t, "xai-video.yingce-plugin", "xai-video")
+	build := func(model string, voices any) (map[string]any, error) {
+		request := GenerationRequest{Model: model, Prompt: "she speaks with the voice from <AUDIO_0>", Duration: 5}
+		if voices != nil {
+			request.ProviderOptions = map[string]map[string]any{"xai-video": {"voices": voices}}
+		}
+		create, err := adapter.BuildCreate(context.Background(), RequestContext{Request: request})
+		if err != nil {
+			return nil, err
+		}
+		return manifestTestBody(t, create), nil
+	}
+
+	body, err := build("grok-imagine-video-1.5", []any{" Eve ", "leo"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []any{map[string]any{"voice_id": "eve"}, map[string]any{"voice_id": "leo"}}
+	if !reflect.DeepEqual(body["reference_audios"], want) {
+		t.Fatalf("reference_audios = %#v, want %#v", body["reference_audios"], want)
+	}
+
+	for _, voices := range []any{nil, []any{}} {
+		body, err := build("grok-imagine-video", voices)
+		if err != nil {
+			t.Fatalf("voices %#v: %v", voices, err)
+		}
+		if _, ok := body["reference_audios"]; ok {
+			t.Fatalf("reference_audios must be omitted without voices: %#v", body)
+		}
+	}
+
+	failures := map[string]struct {
+		model  string
+		voices any
+		want   string
+	}{
+		"older model":  {"grok-imagine-video", []any{"eve"}, "grok-imagine-video-1.5"},
+		"too many":     {"grok-imagine-video-1.5", []any{"eve", "leo", "ara", "rex"}, "3 个"},
+		"blank voice":  {"grok-imagine-video-1.5", []any{"eve", " "}, "不能为空"},
+		"not an array": {"grok-imagine-video-1.5", "eve", "数组"},
+	}
+	for name, tt := range failures {
+		t.Run(name, func(t *testing.T) {
+			if _, err := build(tt.model, tt.voices); err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("error = %v, want containing %q", err, tt.want)
+			}
+		})
+	}
+}
+
 func TestOfficialJimengImageSplitsPixelSize(t *testing.T) {
 	adapter := officialPackageAdapter(t, "volcengine-jimeng-image.yingce-plugin", "volcengine-jimeng-image")
 	create, err := adapter.BuildCreate(context.Background(), RequestContext{Request: GenerationRequest{

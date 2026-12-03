@@ -48,12 +48,13 @@
 | `create.body.resolution` | `{"$coalesce":[{"$ref":"request.resolution"},"720p"]}` |
 | `create.body.image` | `{"$if":{"condition":{"$gt":[{"$len":{"$filter":{"from":{"$sortByOrder":{"$ref":"request.images"}},"as":"media","where":{"$in":[{"$ref":"media.role"},["first_frame",""]]}}}},0]},"then":{"url":{"$first":{"$map":{"from":{"$filter":{"from":{"$sortByOrder":{"$ref":"request.images"}},"as":"media","where":{"$in":[{"$ref":"media.role"},["first_frame",""]]}}},"as":"media","in":{"$ref":"media.value"}}}}},"else":null}}` |
 | `create.body.reference_images` | `{"$omitEmpty":{"$map":{"from":{"$filter":{"from":{"$ref":"request.images"},"as":"media","where":{"$in":[{"$ref":"media.role"},["reference_image","subject_reference","style_reference"]]}}},"as":"media","in":{"url":{"$ref":"media.value"}}}}}` |
+| `create.body.reference_audios` | `{"$omitEmpty":{"$map":{"from":{"$ref":"request.providerOptions.xai-video.voices"},"as":"voice","in":{"voice_id":{"$lower":{"$trim":{"$ref":"voice"}}}}}}}` |
 | `poll.method` | `"GET"` |
 | `poll.path` | `"/v1/videos/{{taskId}}"` |
 
 ## Provider 扩展键
 
-- 无额外扩展键。
+- `providerOptions.xai-video.voices`
 
 动态模型或工作流允许使用文档声明的完整 `parameters/input/extra_body` 对象；该对象是协议本身的开放 schema，不会被宿主裁剪。
 
@@ -86,7 +87,7 @@
   "apiVersion": "yingce.plugin/v2",
   "id": "xai-video",
   "name": "xAI Video",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "author": "xAI / 路梦",
   "description": "xAI Video 独立请求协议插件。",
   "documentation": "<当前插件的完整 documentation，由 README.md 与 docs/interface.md 拼接而成；为避免 JSON 递归，此处不重复展开正文。>",
@@ -299,6 +300,99 @@
               }
             },
             "message": "xAI Video 不能同时混用起始帧和角色参考图"
+          },
+          {
+            "assert": {
+              "$eq": [
+                {
+                  "$len": {
+                    "$ref": "request.providerOptions.xai-video.voices"
+                  }
+                },
+                {
+                  "$len": {
+                    "$map": {
+                      "from": {
+                        "$ref": "request.providerOptions.xai-video.voices"
+                      },
+                      "as": "voice",
+                      "in": {
+                        "$ref": "voice"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "message": "xAI Video 的预设音色必须是数组"
+          },
+          {
+            "assert": {
+              "$lte": [
+                {
+                  "$len": {
+                    "$ref": "request.providerOptions.xai-video.voices"
+                  }
+                },
+                3
+              ]
+            },
+            "message": "xAI Video 最多选择 3 个预设音色"
+          },
+          {
+            "assert": {
+              "$eq": [
+                {
+                  "$len": {
+                    "$filter": {
+                      "from": {
+                        "$ref": "request.providerOptions.xai-video.voices"
+                      },
+                      "as": "voice",
+                      "where": {
+                        "$eq": [
+                          {
+                            "$len": {
+                              "$trim": {
+                                "$ref": "voice"
+                              }
+                            }
+                          },
+                          0
+                        ]
+                      }
+                    }
+                  }
+                },
+                0
+              ]
+            },
+            "message": "xAI Video 的预设音色 ID 不能为空"
+          },
+          {
+            "assert": {
+              "$or": [
+                {
+                  "$eq": [
+                    {
+                      "$len": {
+                        "$ref": "request.providerOptions.xai-video.voices"
+                      }
+                    },
+                    0
+                  ]
+                },
+                {
+                  "$eq": [
+                    {
+                      "$ref": "request.model"
+                    },
+                    "grok-imagine-video-1.5"
+                  ]
+                }
+              ]
+            },
+            "message": "只有 grok-imagine-video-1.5 支持预设音色"
           }
         ],
         "create": {
@@ -437,6 +531,25 @@
                   "in": {
                     "url": {
                       "$ref": "media.value"
+                    }
+                  }
+                }
+              }
+            },
+            "reference_audios": {
+              "$omitEmpty": {
+                "$map": {
+                  "from": {
+                    "$ref": "request.providerOptions.xai-video.voices"
+                  },
+                  "as": "voice",
+                  "in": {
+                    "voice_id": {
+                      "$lower": {
+                        "$trim": {
+                          "$ref": "voice"
+                        }
+                      }
                     }
                   }
                 }

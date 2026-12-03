@@ -168,6 +168,8 @@ export type AiConfig = {
     vquality: string;
     videoGenerateAudio: string;
     videoWatermark: string;
+    /** 仅画布视频节点使用，逗号分隔的预设音色 ID；不进全局持久化配置。 */
+    videoPresetVoices?: string;
     videoArkPrivateAssetUpload: string;
     systemPrompt: string;
     models: string[];
